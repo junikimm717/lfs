@@ -64,6 +64,11 @@ makeinstall() {
 
   make -j"${JOBS:-8}"
   make -j"${JOBS:-8}" DESTDIR="$ROOTFS" install
+  # eudev 3.3 moved udevadm from sbin to bin. Keep the historical /sbin path
+  # so existing init scripts and admin habits still find it.
+  if test -x "$ROOTFS/bin/udevadm" && ! test -e "$ROOTFS/sbin/udevadm"; then
+    ln -sfn ../bin/udevadm "$ROOTFS/sbin/udevadm"
+  fi
 }
 
 clear() {
