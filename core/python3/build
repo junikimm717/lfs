@@ -45,9 +45,13 @@ extract() {
   tar xf "$TARBALLS/$TARBALL" -C "$WORK"
   cd "$WORK/$SRCDIR"
   cp -a "$DIR/Setup" ./Modules/Setup.local
+  # 3.15 defaults to --with-system-libmpdec and, when the system library is
+  # missing, disables the C _decimal extension. We do not ship libmpdec, so
+  # force the bundled copy.
   ./configure --prefix="/usr" --exec-prefix="/usr"\
     --with-sysroot="${ROOTFS:-/}"\
     --with-openssl="/usr"\
+    --without-system-libmpdec\
     --enable-shared \
     --disable-static \
     --without-static-libpython \
@@ -64,12 +68,9 @@ makeinstall() {
     exit 1
   fi
   cd "$WORK/$SRCDIR"
-  # In 3.14 the HACL* rewrite means _sha2 and _blake2 link against the prebuilt
-  # static archives (Modules/_hacl/libHacl_Hash_{SHA2,BLAKE2}.a) we reference in
-  # Setup.local. The makesetup-generated link rules name those archives on the
-  # link line but do NOT list them as prerequisites (the module LDEPS point at
-  # the shared .o object list instead), so make never builds them and the link
-  # dies with "cannot find .../libHacl_Hash_SHA2.a". Build the archives first.
+  # _sha2 and _blake2 link against the prebuilt static archives
+  # Modules/_hacl/libHacl_Hash_{SHA2,BLAKE2}.a. Build those first so a
+  # parallel make cannot race the module link against a missing archive.
   make -j"${JOBS:-8}" Modules/_hacl/libHacl_Hash_SHA2.a Modules/_hacl/libHacl_Hash_BLAKE2.a
   make -j"${JOBS:-8}"
   make -j"${JOBS:-8}" DESTDIR="$ROOTFS" install
