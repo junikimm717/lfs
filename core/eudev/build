@@ -10,7 +10,7 @@ test -z "$INOSENV" && {
   exit 1;
 }
 
-VERSION="3.2.14"
+VERSION="3.3.2"
 BASEURL="https://github.com/eudev-project/eudev/releases/download/v$VERSION"
 SRCDIR="eudev-$VERSION"
 TARBALL="$SRCDIR.tar.gz"
@@ -64,6 +64,11 @@ makeinstall() {
 
   make -j"${JOBS:-8}"
   make -j"${JOBS:-8}" DESTDIR="$ROOTFS" install
+  # eudev 3.3 moved udevadm from sbin to bin. Keep the historical /sbin path
+  # so existing init scripts and admin habits still find it.
+  if test -x "$ROOTFS/bin/udevadm" && ! test -e "$ROOTFS/sbin/udevadm"; then
+    ln -sfn ../bin/udevadm "$ROOTFS/sbin/udevadm"
+  fi
 }
 
 clear() {

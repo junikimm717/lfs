@@ -1,6 +1,6 @@
 #!/bin/sh
 
-curl https://api.github.com/repos/facebook/zstd/tags 2> /dev/null \
+curl -L https://api.github.com/repos/facebook/zstd/tags 2> /dev/null \
   | jq -r '.[].name' \
   | grep '^v[0-9,\.]*$' \
   | head -n 1 \

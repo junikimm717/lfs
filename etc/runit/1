@@ -28,11 +28,11 @@ done
 msg "starting udevd"
 /sbin/udevd --daemon
 msg "udevd subsystems"
-/sbin/udevadm trigger --type=subsystems
+/bin/udevadm trigger --type=subsystems
 msg "udevd devices"
-/sbin/udevadm trigger --type=devices
+/bin/udevadm trigger --type=devices
 msg "udevd settle"
-/sbin/udevadm settle
+/bin/udevadm settle
 msg_ok
 
 msg "configuring serial gettys..."
